@@ -1,0 +1,20 @@
+.booking-test-form {
+  grid-template-areas: "details" "payment";
+}
+
+.booking-test-form .booking-fields {
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+}
+
+.booking-test-form button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+@media (min-width: 800px) {
+  .booking-test-form {
+    grid-template-areas: "details payment";
+  }
+}
