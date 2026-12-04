@@ -364,13 +364,46 @@ h2 {
   inset: 0;
   background:
     linear-gradient(180deg, #12281e43, #12281e33 60%, #12281ee0),
-    linear-gradient(90deg, #12281ef5 0%, #12281edb 50%, #12281e85 100%);
+    linear-gradient(90deg, #12281ef5 0%, #12281edb 50%, #12281e53 100%);
   content: "";
 }
 
-.hero-photo img {
-  object-fit: cover;
-  object-position: 55% 56%;
+.hero-photo {
+  --photo-x: 55%;
+  --photo-y: 56%;
+  container-type: size;
+  overflow: hidden;
+}
+
+.hero-scene {
+  --photo-ratio: 0.8003;
+  --scene-width: max(100cqw, calc(100cqh * var(--photo-ratio)));
+  /* The leaf tip and impact point are measured against the uncropped photo. */
+  --drop-x: 0.519;
+  --leaf-tip: 0.497;
+  --waterline: 63.5%;
+  --drop-height: 1.52%;
+  --drip-form-time: 860ms;
+  --drip-fall-time: 340ms;
+  --drip-impact-time: calc(var(--drip-form-time) + var(--drip-fall-time));
+
+  position: absolute;
+  inset-block-start: var(--photo-y);
+  inset-inline-start: var(--photo-x);
+  inline-size: var(--scene-width);
+  aspect-ratio: var(--photo-ratio);
+  translate: calc(0% - var(--photo-x)) calc(0% - var(--photo-y));
+}
+
+@media (max-width: 600px) {
+  .hero-scene {
+    --scene-width: max(166cqw, calc(125cqh * var(--photo-ratio)));
+    --scene-height: calc(var(--scene-width) / var(--photo-ratio));
+    /* On narrow screens, keep the drop beside the booking buttons. */
+    inset-inline-start: clamp(calc(100cqw - var(--scene-width)), calc(86cqw - var(--scene-width) * var(--drop-x)), 0px);
+    inset-block-start: clamp(calc(100cqh - var(--scene-height)), calc(60cqh - var(--scene-height) * var(--leaf-tip)), 0px);
+    translate: none;
+  }
 }
 
 .motion-light,
@@ -390,36 +423,35 @@ h2 {
 }
 
 .motion-drop {
-  inset: 51% auto auto 52%;
-  inline-size: 10px;
-  block-size: 18%;
-  transform: translateX(-50%);
-}
-
-.motion-drop::before {
-  position: absolute;
-  inset: 0 0 auto;
-  aspect-ratio: 2 / 3;
-  border-radius: 46% 46% 55% 55%;
-  background: radial-gradient(circle at 40% 28%, #fff6d3, #baca7c 52%, #596e46 85%);
-  box-shadow: 0 0 10px #f3df8d;
+  inset-block-start: calc(100% * var(--leaf-tip));
+  inset-inline-start: calc(100% * var(--drop-x));
+  inline-size: 1.82%;
+  block-size: var(--drop-height);
+  translate: -50% 0;
+  transform-origin: top center;
+  border-radius: 46% 46% 55% 55% / 62% 62% 43% 43%;
+  background:
+    radial-gradient(ellipse at 33% 27%, #fff7cf 0%, #e2e3ac9e 8%, transparent 24%),
+    radial-gradient(ellipse at 53% 91%, #efe6a6 1%, #bbce7777 22%, transparent 50%),
+    radial-gradient(ellipse at 52% 50%, #233a1d80 25%, #b6cc788a 82%, #e0e9b5b0 100%);
+  box-shadow: inset 0 0 0 1px #e4edb349, 0 1px 2px #09160e70;
   opacity: 0;
-  content: "";
 }
 
 .motion-ripples {
-  inset: 69% auto auto 52%;
-  inline-size: 48%;
-  block-size: 12%;
-  transform: translate(-50%, -50%);
+  inset-block-start: var(--waterline);
+  inset-inline-start: calc(100% * var(--drop-x));
+  inline-size: 38%;
+  block-size: 6.4%;
+  translate: -50% -50%;
 }
 
 .motion-ripples span {
   position: absolute;
   inset: 0;
-  border: 2px solid #f3e6a7;
+  border: 1px solid #e9e0ae;
   border-radius: 50%;
-  box-shadow: 0 0 13px #efd88794;
+  box-shadow: 0 0 4px #e8d69870;
   opacity: 0;
 }
 
@@ -936,11 +968,8 @@ h2 {
   }
 
   .hero-photo {
+    --photo-x: 50%;
     inset-inline-start: 30%;
-  }
-
-  .hero-photo img {
-    object-position: 50% 53%;
   }
 
   .hero-image::after {
@@ -1074,51 +1103,46 @@ h2 {
     transition: transform 420ms var(--ease-out), box-shadow 320ms ease;
   }
 
-  .hero-background[data-motion-active] .hero-photo img {
-    animation: leaf-drift 4.4s var(--ease-out) both;
-  }
-
-  .hero-background[data-motion-active] .motion-light {
+  .hero-background[data-motion-active][data-photo-ready] .motion-light {
     animation: water-light 4.4s ease-out both;
   }
 
-  .hero-background[data-motion-active] .motion-drop::before {
-    animation: dew-fall 920ms ease-in 100ms both;
+  .hero-background[data-motion-active][data-photo-ready] .motion-drop {
+    animation:
+      dew-form var(--drip-form-time) ease-out both,
+      dew-fall var(--drip-fall-time) cubic-bezier(0.47, 0, 0.86, 0.72) var(--drip-form-time) forwards;
   }
 
-  .hero-background[data-motion-active] .motion-ripples span {
-    animation: water-ring 2.6s ease-out 900ms both;
+  .hero-background[data-motion-active][data-photo-ready] .motion-ripples span {
+    animation: water-ring 1.65s var(--ease-out) var(--drip-impact-time) both;
   }
 
-  .hero-background[data-motion-active] .motion-ripples span:nth-child(2) {
-    animation-delay: 1.22s;
-  }
-
-  .hero-background[data-motion-active] .motion-ripples span:nth-child(3) {
-    animation-delay: 1.54s;
-  }
-
-  @keyframes leaf-drift {
-    from { transform: translate(2.5%, -2%) scale(1.14); }
-    to { transform: none; }
+  .hero-background[data-motion-active][data-photo-ready] .motion-ripples span:nth-child(2) {
+    animation-delay: calc(var(--drip-impact-time) + 135ms);
   }
 
   @keyframes water-light {
     0% { opacity: 0.16; transform: translate(-12%, 7%); }
-    38% { opacity: 0.86; }
+    38% { opacity: 0.42; }
     100% { opacity: 0; transform: translate(14%, -5%); }
   }
 
+  @keyframes dew-form {
+    0%, 12% { opacity: 0; transform: scale(0.2, 0.2); }
+    48% { opacity: 0.9; transform: scale(0.72, 0.62); }
+    82% { opacity: 1; transform: scale(1, 0.9); }
+    100% { opacity: 1; transform: scale(0.94, 1.06); }
+  }
+
   @keyframes dew-fall {
-    0% { opacity: 0.2; }
-    30%, 80% { opacity: 1; }
-    100% { inset-block-start: 100%; opacity: 0; }
+    from { inset-block-start: calc(100% * var(--leaf-tip)); visibility: visible; }
+    to { inset-block-start: calc(var(--waterline) - var(--drop-height) * 1.06); visibility: hidden; }
   }
 
   @keyframes water-ring {
-    0% { opacity: 0; transform: scale(0.08); }
-    13% { opacity: 0.92; }
-    100% { opacity: 0; transform: scale(1.48); }
+    0% { opacity: 0; transform: scale(0.03); }
+    9% { opacity: 0.66; }
+    100% { opacity: 0; transform: scale(1); }
   }
 
   .product-image img {
