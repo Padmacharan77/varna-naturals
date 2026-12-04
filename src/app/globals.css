@@ -368,12 +368,8 @@ h2 {
   content: "";
 }
 
-.hero-photo img,
-.product-image img {
-  object-fit: cover;
-}
-
 .hero-photo img {
+  object-fit: cover;
   object-position: 55% 56%;
 }
 
@@ -740,43 +736,39 @@ h2 {
   display: block;
   overflow: hidden;
   inline-size: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 2 / 3;
   border-radius: 10px;
-  background: #ead8c3;
+  background: var(--oat);
 }
 
 .product-thumbnail img {
-  object-fit: cover;
-  object-position: 50% 64%;
+  object-fit: contain;
 }
 
 .product-figure {
-  position: relative;
   min-inline-size: 0;
 }
 
 .product-image {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 5 / 4;
-  border-radius: 28px min(15vw, 128px) 28px min(11vw, 76px);
-  background: #ead8c3;
+  aspect-ratio: 4 / 5;
+  border-radius: clamp(24px, 4vw, 40px);
+  background: var(--oat);
 }
 
 .product-image img {
-  object-position: 50% 66%;
+  box-sizing: border-box;
+  padding: clamp(12px, 2vw, 24px);
+  object-fit: contain;
 }
 
 .product-caption {
-  position: absolute;
-  inset: auto 14px 14px auto;
-  max-inline-size: calc(100% - 28px);
-  padding: 6px 13px;
-  border-radius: 999px;
-  background: var(--cream);
+  margin-block-start: 10px;
   color: var(--forest);
   font-size: 0.875rem;
   font-weight: 600;
+  text-align: center;
 }
 
 .contact-section {
@@ -1062,10 +1054,6 @@ h2 {
     align-items: start;
     padding: 8px;
   }
-
-  .product-thumbnail {
-    aspect-ratio: 4 / 3;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1077,11 +1065,11 @@ h2 {
     scroll-behavior: smooth;
   }
 
-  .button,
-  .product-image img {
+  .button {
     transition: transform 420ms var(--ease-out), background-color 180ms ease, box-shadow 320ms ease;
   }
 
+  .product-image,
   .product-options button {
     transition: transform 420ms var(--ease-out), box-shadow 320ms ease;
   }
@@ -1157,7 +1145,8 @@ h2 {
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .button:hover,
-  .product-options button:hover {
+  .product-options button:hover,
+  .product-figure:hover .product-image {
     transform: translateY(-3px);
     box-shadow: 0 8px 18px #253d3024;
   }
@@ -1166,9 +1155,4 @@ h2 {
   .product-options button:active {
     transform: translateY(0);
   }
-
-  .product-figure:hover .product-image img {
-    transform: scale(1.045);
-  }
-
 }
